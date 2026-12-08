@@ -1,15 +1,14 @@
 package com.gympay.api.features.plan.application;
 
+import com.gympay.api.core.exception.ResourceNotFoundException;
 import com.gympay.api.features.plan.domain.Plan;
 import com.gympay.api.features.plan.domain.PlanRepository;
 import com.gympay.api.features.plan.infrastructure.dto.CreatePlanRequest;
 import com.gympay.api.features.plan.infrastructure.dto.PlanResponse;
 import com.gympay.api.features.tenant.domain.TenantRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.UUID;
@@ -24,7 +23,7 @@ public class PlanService {
     @Transactional
     public PlanResponse create(CreatePlanRequest request) {
         if (!tenantRepository.existsById(request.tenantId())) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Tenant not found");
+            throw new ResourceNotFoundException("Tenant not found: " + request.tenantId());
         }
 
         Plan plan = new Plan(
@@ -41,7 +40,7 @@ public class PlanService {
     @Transactional(readOnly = true)
     public List<PlanResponse> listActiveByTenant(UUID tenantId) {
         if (!tenantRepository.existsById(tenantId)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Tenant not found");
+            throw new ResourceNotFoundException("Tenant not found: " + tenantId);
         }
 
         return planRepository.findAllByTenantIdAndIsActiveTrue(tenantId).stream().map(PlanResponse::fromEntity).toList();
