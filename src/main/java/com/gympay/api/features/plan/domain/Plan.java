@@ -43,7 +43,7 @@ public class Plan {
     @NotNull
     @ColumnDefault("true")
     @Column(name = "is_active", nullable = false)
-    private Boolean isActive;
+    private Boolean isActive = true;
 
     public Plan( UUID tenantId, String name, Long price, Integer durationDays){
         this.tenantId = tenantId;
