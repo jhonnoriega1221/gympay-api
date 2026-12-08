@@ -29,3 +29,14 @@
 
 - Use `@Tag` on controllers and concise `@Operation` / `@Schema(example = ...)` annotations on key endpoints and DTO
   fields without cluttering the codebase.
+
+## Localization & Strings
+
+- Write all API error messages, exception details, log messages, and OpenAPI descriptions in English to keep the
+  codebase consistent and facilitate future internationalization (i18n).
+
+## Git & Conventional Commits
+
+- Write all commit messages in English following the Conventional Commits specification
+  (`<type>[optional scope]: <description>`), using lowercase imperative descriptions (e.g.,
+  `feat(plan): add plan creation endpoint`, `fix(exception): return 400 on malformed request body`).
