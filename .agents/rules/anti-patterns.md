@@ -13,3 +13,7 @@
    `MethodArgumentTypeMismatchException` turns standard `400` and `404` Spring errors into `500 Internal Server Error`.
 6. **Never mutate or delete payment history:** In the `payment` feature, recorded payments are immutable (do not expose
    `PUT`, `PATCH`, or `DELETE` endpoints for payments).
+7. **Never add role-specific domain columns to `users`:** Keep `users` strictly for authentication, identity, and
+   access control (`email`, `password_hash`, `full_name`, `role`, `is_active`). If a role (such as `RECEPTIONIST` or
+   `MEMBER`) requires domain attributes (e.g., shifts, commissions, phone, document number), store them in a
+   dedicated profile table linked via `(tenant_id, user_id)` rather than adding nullable columns to `users`.
