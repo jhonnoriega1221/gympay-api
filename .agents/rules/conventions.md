@@ -16,6 +16,10 @@
   `private Boolean isActive = true;`) so Bean Validation succeeds before `persist`.
 - **SQL Migrations:** Never modify already-applied migration files (e.g., `V1__init.sql`). Any schema change must be
   added as a new sequential migration (`V2__...sql`).
+- **Timestamps:** Use `Instant` for audit and event timestamps (such as `createdAt`, `archivedAt`, or
+  payment/subscription timestamps) to keep values normalized in UTC. Timezone handling belongs to `Tenant`
+  configuration
+  rather than per-timestamp offsets.
 
 ## Error Handling
 
