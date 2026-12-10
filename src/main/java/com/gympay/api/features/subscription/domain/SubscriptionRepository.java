@@ -1,5 +1,6 @@
 package com.gympay.api.features.subscription.domain;
 
+import com.gympay.api.features.subscription.infrastructure.dto.SubscriptionResponse;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.LocalDate;

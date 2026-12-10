@@ -12,4 +12,5 @@ public interface MemberRepository extends JpaRepository<Member, UUID> {
     Optional<Member> findByIdAndTenantIdAndArchivedAtIsNull(UUID id, UUID tenantId);
     Optional<Member> findByIdAndTenantId(UUID id, UUID tenantId);
     boolean existsByTenantIdAndDocumentNumber(UUID id, String documentNumber);
+    boolean existsByIdAndTenantId(UUID memberId, UUID tenantId);
 }
