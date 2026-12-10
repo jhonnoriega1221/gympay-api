@@ -68,7 +68,6 @@ public class Member {
             String phone,
             UUID createdBy
     ) {
-        this.id = UUID.randomUUID();
         this.tenantId = tenantId;
         this.documentNumber = documentNumber;
         this.firstName = firstName;
