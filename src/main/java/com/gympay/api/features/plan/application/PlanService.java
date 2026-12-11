@@ -5,6 +5,7 @@ import com.gympay.api.features.plan.domain.Plan;
 import com.gympay.api.features.plan.domain.PlanRepository;
 import com.gympay.api.features.plan.infrastructure.dto.CreatePlanRequest;
 import com.gympay.api.features.plan.infrastructure.dto.PlanResponse;
+import com.gympay.api.features.plan.infrastructure.dto.UpdatePlanRequest;
 import com.gympay.api.features.tenant.domain.TenantRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -45,5 +46,31 @@ public class PlanService {
 
         return planRepository.findAllByTenantIdAndIsActiveTrue(tenantId).stream().map(PlanResponse::fromEntity).toList();
     }
+
+    @Transactional
+    public PlanResponse update(UUID tenantId, UUID planId, UpdatePlanRequest request) {
+        Plan plan = planRepository.findByIdAndTenantId(planId, tenantId)
+                .orElseThrow(() -> new ResourceNotFoundException("Plan not found: " + planId));
+
+        plan.update(request.name(), request.price(), request.durationDays());
+        return PlanResponse.fromEntity(plan);
+    }
+
+    @Transactional
+    public void deactivate(UUID tenantId, UUID planId) {
+        Plan plan = planRepository.findByIdAndTenantId(planId, tenantId)
+                .orElseThrow(() -> new ResourceNotFoundException("Plan not found: " + planId));
+
+        plan.deactivate();
+    }
+
+    @Transactional
+    public void activate(UUID tenantId, UUID planId) {
+        Plan plan = planRepository.findByIdAndTenantId(planId, tenantId)
+                .orElseThrow(() -> new ResourceNotFoundException("Plan not found: " + planId));
+
+        plan.activate();
+    }
+
 
 }

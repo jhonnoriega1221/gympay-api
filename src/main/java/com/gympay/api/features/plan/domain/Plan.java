@@ -15,7 +15,6 @@ import java.util.UUID;
 @Entity
 @Table(name = "plans")
 @Getter
-@Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Plan {
 
@@ -50,5 +49,19 @@ public class Plan {
         this.name = name;
         this.price = price;
         this.durationDays = durationDays;
+    }
+
+    public void update (String name, Long price, Integer durationDays) {
+        this.name = name;
+        this.price = price;
+        this.durationDays = durationDays;
+    }
+
+    public void activate () {
+        this.isActive = true;
+    }
+
+    public void deactivate () {
+        this.isActive = false;
     }
 }

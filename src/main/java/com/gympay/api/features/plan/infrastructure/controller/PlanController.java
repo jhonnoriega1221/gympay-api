@@ -3,18 +3,13 @@ package com.gympay.api.features.plan.infrastructure.controller;
 import com.gympay.api.features.plan.application.PlanService;
 import com.gympay.api.features.plan.infrastructure.dto.CreatePlanRequest;
 import com.gympay.api.features.plan.infrastructure.dto.PlanResponse;
+import com.gympay.api.features.plan.infrastructure.dto.UpdatePlanRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
@@ -38,5 +33,34 @@ public class PlanController {
     @Operation(summary = "List active plans by tenant")
     public List<PlanResponse> listActive(@RequestParam UUID tenantId) {
         return planService.listActiveByTenant(tenantId);
+    }
+
+    @PutMapping("/{id}")
+    @Operation(summary = "Update a plan by ID and tenant")
+    public PlanResponse update(
+            @PathVariable UUID id,
+            @RequestParam UUID tenantId,
+            @Valid @RequestBody UpdatePlanRequest request) {
+        return planService.update(tenantId, id, request);
+    }
+
+    @PatchMapping("/{id}/deactivate")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Deactivate a plan (retire it from the catalog)")
+    public void deactivate(
+            @PathVariable UUID id,
+            @RequestParam UUID tenantId
+    ) {
+        planService.deactivate(tenantId, id);
+    }
+
+    @PatchMapping("/{id}/activate")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Reactivate a plan")
+    public void activate(
+            @PathVariable UUID id,
+            @RequestParam UUID tenantId
+    ) {
+        planService.activate(tenantId, id);
     }
 }
