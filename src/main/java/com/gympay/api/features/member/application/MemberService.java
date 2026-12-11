@@ -6,6 +6,7 @@ import com.gympay.api.features.member.domain.MemberRepository;
 import com.gympay.api.features.member.infrastructure.dto.CreateMemberRequest;
 import com.gympay.api.features.member.infrastructure.dto.MemberResponse;
 import com.gympay.api.features.tenant.domain.TenantRepository;
+import com.gympay.api.features.user.domain.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -20,11 +21,16 @@ public class MemberService {
 
     private final MemberRepository memberRepository;
     private final TenantRepository tenantRepository;
+    private final UserRepository userRepository;
 
     @Transactional
     public MemberResponse create(CreateMemberRequest request) {
         if (!tenantRepository.existsById(request.tenantId())) {
             throw new ResourceNotFoundException("Tenant not found: " + request.tenantId());
+        }
+
+        if (request.createdBy() != null && !userRepository.existsByIdAndTenantId(request.createdBy(), request.tenantId())) {
+            throw new ResourceNotFoundException("User not found: " + request.createdBy());
         }
 
         String normalizedDocument = request.documentNumber().trim();
@@ -33,6 +39,8 @@ public class MemberService {
                     "Member with document number '" + normalizedDocument + "' already exists in this tenant"
             );
         }
+
+
 
         String normalizedPhone = (request.phone() != null && !request.phone().isBlank())
                 ? request.phone().trim()

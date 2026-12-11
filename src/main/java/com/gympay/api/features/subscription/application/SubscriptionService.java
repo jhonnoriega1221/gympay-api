@@ -2,6 +2,8 @@ package com.gympay.api.features.subscription.application;
 
 import com.gympay.api.core.exception.ResourceNotFoundException;
 import com.gympay.api.features.member.domain.MemberRepository;
+import com.gympay.api.features.payment.domain.Payment;
+import com.gympay.api.features.payment.domain.PaymentRepository;
 import com.gympay.api.features.plan.domain.Plan;
 import com.gympay.api.features.plan.domain.PlanRepository;
 import com.gympay.api.features.subscription.domain.Subscription;
@@ -30,7 +32,7 @@ public class SubscriptionService {
     private final PlanRepository planRepository;
     private final MemberRepository memberRepository;
     private final UserRepository userRepository;
-    // private final PaymentRepository paymentRepository;
+    private final PaymentRepository paymentRepository;
 
     private LocalDate resolveStartDate(UUID tenantId, UUID memberId, LocalDate today) {
         if (memberId == null) {
@@ -77,8 +79,16 @@ public class SubscriptionService {
         );
         Subscription savedSubscription = subscriptionRepository.save(subscription);
 
-        // Payment payment = new Payment();
-        // paymentRepository.save(payment);
+        Payment payment = new Payment(
+                request.tenantId(),
+                savedSubscription.getId(),
+                plan.getPrice(),
+                request.paymentMethod(),
+                request.reference(),
+                request.notes(),
+                request.createdBy()
+        );
+        paymentRepository.save(payment);
 
         return SubscriptionResponse.fromEntity(savedSubscription);
     }

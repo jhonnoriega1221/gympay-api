@@ -13,12 +13,33 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
+import java.sql.SQLException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private String extractSqlState(Throwable cause) {
+        while (cause != null) {
+            if (cause instanceof SQLException sqlEx && sqlEx.getSQLState() != null) {
+                return sqlEx.getSQLState();
+            }
+            cause = cause.getCause();
+        }
+        return null;
+    }
+
+    private String extractConstraintName(Throwable cause) {
+        while (cause != null) {
+            if (cause instanceof org.hibernate.exception.ConstraintViolationException cve) {
+                return cve.getConstraintName();
+            }
+            cause = cause.getCause();
+        }
+        return null;
+    }
 
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ApiErrorResponse> handleNotFound(
@@ -75,7 +96,36 @@ public class GlobalExceptionHandler {
             DataIntegrityViolationException ex,
             HttpServletRequest request
     ) {
-        return buildResponse(HttpStatus.CONFLICT, "Database constraint or uniqueness violation", request, null);
+        String sqlState = extractSqlState(ex);
+        String constraintName = extractConstraintName(ex);
+
+        // El detalle completo va al LOG, no al cliente (no filtrar tablas/SQL)
+        log.warn("Data integrity violation {} (constraint={})", sqlState, constraintName, ex);
+
+        if ("23505".equals(sqlState)) {
+            return buildResponse(HttpStatus.CONFLICT,
+                    "A record with the same unique value already exists" +
+                            (constraintName != null ? " (constraint: " + constraintName + ")" : ""),
+                    request, null);
+        }
+        if ("23503".equals(sqlState)) {
+            return buildResponse(HttpStatus.BAD_REQUEST,
+                    "A referenced resource does not exist", request, null);
+        }
+        if ("23502".equals(sqlState) || "23514".equals(sqlState)) {
+            return buildResponse(HttpStatus.BAD_REQUEST,
+                    "Data does not satisfy a database constraint", request, null);
+        }
+        // Sin SQLState (ej. la excepción lanzada a mano en MemberService): conservar el mensaje
+        return buildResponse(HttpStatus.CONFLICT, ex.getMessage(), request, null);
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ApiErrorResponse> handleIllegalArgument(
+            IllegalArgumentException ex,
+            HttpServletRequest request
+    ) {
+        return buildResponse(HttpStatus.BAD_REQUEST, ex.getMessage(), request, null);
     }
 
     @ExceptionHandler(Exception.class)
