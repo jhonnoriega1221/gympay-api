@@ -8,13 +8,16 @@ import com.gympay.api.features.member.infrastructure.dto.MemberResponse;
 import com.gympay.api.features.tenant.domain.TenantRepository;
 import com.gympay.api.features.user.domain.UserRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class MemberService {
@@ -34,17 +37,26 @@ public class MemberService {
         }
 
         String normalizedDocument = request.documentNumber().trim();
-        if (memberRepository.existsByTenantIdAndDocumentNumber(request.tenantId(), normalizedDocument)) {
-            throw new DataIntegrityViolationException(
-                    "Member with document number '" + normalizedDocument + "' already exists in this tenant"
-            );
-        }
-
-
-
         String normalizedPhone = (request.phone() != null && !request.phone().isBlank())
                 ? request.phone().trim()
                 : null;
+
+
+        Optional<Member> existingMember = memberRepository
+                .findByTenantIdAndDocumentNumber(request.tenantId(), request.documentNumber());
+
+        if (existingMember.isPresent()) {
+            Member member = existingMember.get();
+
+            if (!member.isArchived()) {
+                throw new DataIntegrityViolationException(
+                        "Member with document number " + normalizedDocument + " already exists in this tenant"
+                );
+            }
+
+            member.reactivate(request.firstName().trim(), request.lastName().trim(), normalizedPhone);
+            return MemberResponse.fromEntity(member);
+        }
 
         Member member = new Member(
                 request.tenantId(),

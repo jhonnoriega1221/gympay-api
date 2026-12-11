@@ -87,4 +87,11 @@ public class Member {
             this.archivedAt = Instant.now();
         }
     }
+
+    public void reactivate(String firstName, String lastName, String phone) {
+        this.archivedAt = null;
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.phone = phone;
+    }
 }

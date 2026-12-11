@@ -23,7 +23,7 @@ public class MemberController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Register a new member in a tenant")
+    @Operation(summary = "Register a new member or reactivate an archived member with the same document")
     public MemberResponse create(@Valid @RequestBody CreateMemberRequest request) {
         return memberService.create(request);
     }
