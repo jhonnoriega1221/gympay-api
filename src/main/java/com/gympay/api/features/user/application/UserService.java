@@ -72,6 +72,14 @@ public class UserService {
     }
 
     @Transactional
+    public void activate(UUID tenantId, UUID userId) {
+        User user = userRepository.findByIdAndTenantId(userId, tenantId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + userId));
+
+        user.activate();
+    }
+
+    @Transactional
     public void deactivate(UUID tenantId, UUID userId) {
         User user = userRepository.findByIdAndTenantId(userId, tenantId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found: " + userId));
